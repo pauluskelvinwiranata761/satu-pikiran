@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pikiran Sama</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff;--fg:#000;--mute:#707070;--line:#e4e4e4;--edge:#dcdcdc;--hover:#f5f5f5;--sans:'Poppins',system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--fg);font-family:var(--sans);min-height:100%}
+body{display:flex;flex-direction:column;min-height:100vh;-webkit-font-smoothing:antialiased}
+main{flex:1;display:flex;align-items:center;justify-content:center;padding:32px 16px}
+.screen{display:none;width:100%;max-width:560px;animation:in .3s ease}
+.screen.on{display:block}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.card{background:var(--bg);border:1px solid var(--edge);border-radius:16px;padding:28px}
+.logo{font-weight:600;font-size:clamp(28px,6vw,36px);letter-spacing:-.02em;line-height:1.1}
+.by{font-size:12px;color:var(--mute);margin-top:6px}
+.by b{color:var(--fg);font-weight:600}
+.about{font-size:14px;line-height:1.65;color:var(--mute);margin:14px 0 22px}
+.tag{font-size:12px;color:var(--mute)}
+.sp{height:20px}.sp-s{height:10px}
+label{display:block;font-size:12px;font-weight:500;color:var(--mute);margin:18px 0 6px}
+input,select{width:100%;background:var(--bg);color:var(--fg);border:1px solid var(--edge);border-radius:10px;padding:12px 14px;font:inherit;font-size:15px;outline:none;transition:border-color .15s}
+input:focus,select:focus{border-color:var(--fg)}
+input:disabled{background:var(--hover);color:var(--mute);cursor:not-allowed}
+select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,#000 50%),linear-gradient(135deg,#000 50%,transparent 50%);background-position:calc(100% - 20px) 50%,calc(100% - 15px) 50%;background-size:5px 5px;background-repeat:no-repeat}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.btn{width:100%;padding:14px 18px;font:inherit;font-weight:500;font-size:15px;cursor:pointer;border:1px solid var(--fg);background:var(--fg);color:var(--bg);transition:all .15s;border-radius:10px}
+.btn:hover:not(:disabled){background:var(--bg);color:var(--fg)}
+.btn.ghost{background:transparent;color:var(--fg)}
+.btn.ghost:hover:not(:disabled){background:var(--fg);color:var(--bg)}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.btn.sm{width:auto;padding:8px 12px;font-size:12px}
+.divider{display:flex;align-items:center;gap:12px;margin:18px 0;color:var(--mute);font-size:12px}
+.divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--line)}
+.code{font-weight:600;font-size:clamp(34px,10vw,48px);letter-spacing:.2em;text-align:center;border:1px solid var(--edge);border-radius:10px;padding:14px 8px 14px 20px;margin:10px 0}
+.players{display:grid;gap:8px;margin-top:6px}
+.pl{display:flex;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.pl b{font-weight:500}
+.pl .st{font-size:11px;color:var(--mute)}
+.dot{display:inline-block;width:8px;height:8px;background:var(--fg);border-radius:50%;margin-right:10px}
+.dot.off{background:transparent;border:1px solid var(--mute)}
+.note{font-size:12px;color:var(--mute);line-height:1.5;margin-top:8px}
+.sumbox{border:1px solid var(--line);border-radius:10px;padding:14px;font-size:13px;line-height:1.9}
+.sumbox i{font-style:normal;color:var(--mute)}
+.rules{border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:12px;line-height:1.7;color:var(--mute);margin:18px 0 0}
+.rules b{color:var(--fg);font-weight:500}
+.scorebar{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:stretch;margin-bottom:12px}
+.sc{border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--bg);transition:all .2s}
+.sc.r{text-align:right}
+.sc.done{border-color:var(--fg)}
+.sc .n{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sc .a{font-size:12px;color:var(--mute);margin-top:2px}
+.sc.done .a{color:var(--fg)}
+.vs{display:flex;align-items:center;font-size:11px;color:var(--mute)}
+.bar{height:3px;background:var(--line);margin-bottom:12px;border-radius:2px;overflow:hidden}
+.bar i{display:block;height:100%;width:100%;background:var(--fg)}
+.meta{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--mute);margin-bottom:16px}
+.ptitle{font-size:clamp(18px,4.2vw,22px);font-weight:600;line-height:1.3;letter-spacing:-.01em;margin-bottom:6px}
+.hint{font-size:13px;color:var(--mute);margin-bottom:16px;line-height:1.55}
+.pair{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:stretch;margin:6px 0 14px}
+.w{border:1px solid var(--edge);border-radius:12px;padding:18px 10px;text-align:center;font-size:clamp(18px,5vw,24px);font-weight:600;letter-spacing:-.01em;word-break:break-word;display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:72px}
+.w small{display:block;font-size:11px;font-weight:400;color:var(--mute);margin-bottom:4px;letter-spacing:0}
+.w.hit{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.w.hit small{color:#bbb}
+.w.e{color:#bbb}
+.x{display:flex;align-items:center;font-size:18px;color:var(--mute)}
+.waitb{font-size:13px;color:var(--mute);text-align:center;padding:14px;border:1px dashed var(--edge);border-radius:10px;margin-top:6px}
+.verdict{margin-top:6px;border-left:2px solid var(--fg);padding:4px 0 4px 14px;font-size:14px;line-height:1.55;color:#333}
+.verdict b{color:var(--fg)}
+.hist{margin-top:20px;border-top:1px solid var(--line);padding-top:14px}
+.hist .ht{font-size:11px;color:var(--mute);margin-bottom:8px;letter-spacing:.04em;text-transform:uppercase}
+.hr{display:grid;grid-template-columns:26px 1fr auto 1fr;gap:8px;align-items:center;font-size:13px;padding:5px 0}
+.hr .rk{font-size:11px;border:1px solid #ccc;border-radius:6px;width:24px;height:24px;display:grid;place-items:center;color:var(--mute)}
+.hr .l{text-align:right;word-break:break-word}
+.hr .m{color:var(--mute);font-size:12px}
+.hr.hit{font-weight:600}
+.big{font-size:clamp(30px,8vw,44px);font-weight:600;letter-spacing:-.03em;line-height:1.15}
+.pct{font-size:clamp(64px,20vw,110px);font-weight:600;letter-spacing:-.05em;line-height:1;margin:14px 0 4px}
+#ov{position:fixed;inset:0;background:rgba(255,255,255,.92);z-index:50;display:none;align-items:center;justify-content:center;flex-direction:column;gap:18px;padding:20px;text-align:center}
+#ov.on{display:flex}
+.spin{width:36px;height:36px;border:2px solid var(--line);border-top-color:var(--fg);border-radius:50%;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+#ovt{font-size:13px}
+#toast{position:fixed;left:50%;bottom:32px;transform:translate(-50%,20px);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:13px;font-weight:500;opacity:0;pointer-events:none;transition:all .25s;z-index:60;max-width:90vw;text-align:center;line-height:1.5}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+@keyframes pop{0%{transform:scale(.94)}60%{transform:scale(1.04)}100%{transform:none}}
+.pop{animation:pop .5s ease}
+@media(max-width:480px){.card{padding:20px}.row{grid-template-columns:1fr}.w{padding:14px 6px}}
+</style>
+</head>
+<body>
+<main>
+
+<!-- HOME -->
+<section class="screen on" id="home">
+  <div class="logo">Pikiran Sama</div>
+  <div class="by">Dibuat oleh <b>Paulus Kelvin Wiranata, S.Kom.</b></div>
+  <p class="about">Game untuk dua orang: tiap ronde kalian menulis satu kata secara rahasia, lalu dibuka bersamaan. Kalau beda, tulis kata yang ada di tengah-tengah keduanya. Terus ulangi sampai kalian menulis kata yang sama persis. Semakin sedikit ronde, semakin kompak kalian.</p>
+  <div class="card">
+    <label style="margin-top:0">Nama kamu</label>
+    <input id="name" maxlength="16" placeholder="Masukkan nama" autocomplete="off">
+    <div class="sp"></div>
+    <button class="btn" id="btnHost">Buat Sesi Baru</button>
+    <div class="divider">atau gabung</div>
+    <div class="row" style="grid-template-columns:1fr auto">
+      <input id="joinCode" maxlength="5" placeholder="Kode sesi" style="text-transform:uppercase;letter-spacing:.2em" autocomplete="off">
+      <button class="btn ghost" id="btnJoin" style="width:auto;padding:0 22px">Gabung</button>
+    </div>
+  </div>
+</section>
+
+<!-- LOBBY -->
+<section class="screen" id="lobby">
+  <div class="tag" id="lobTag">Lobi sesi</div>
+  <div class="sp-s"></div>
+  <div class="card">
+    <div class="tag">Kode sesi</div>
+    <div class="code" id="lobCode">-----</div>
+    <div class="row" id="shareRow">
+      <button class="btn ghost sm" id="cpCode">Salin kode</button>
+      <button class="btn ghost sm" id="cpLink">Salin tautan</button>
+    </div>
+    <label>Pemain</label>
+    <div class="players" id="players"></div>
+
+    <div class="rules">
+      <b>Cara main:</b> ketik satu kata, lalu kunci. Setelah keduanya selesai, kata dibuka bersamaan.
+      Kalau beda, kata berikutnya harus <b>di tengah-tengah</b> kedua kata tadi
+      (contoh: <b>kucing</b> dan <b>pesawat</b> jadi <b>burung</b>). Kata yang sudah pernah dipakai tidak boleh dipakai lagi.
+      Menang kalau kata kalian sama persis. Skornya adalah <b>jumlah ronde</b> yang dibutuhkan, makin sedikit makin bagus.
+    </div>
+
+    <div id="hostForm">
+      <label>Awal permainan</label>
+      <select id="sStart">
+        <option value="acak" selected>Dua kata acak (langsung cari titik tengah)</option>
+        <option value="bebas">Bebas (ronde 1 ketik kata apa saja)</option>
+      </select>
+      <div class="row">
+        <div><label>Batas ronde</label>
+          <select id="sMax"><option value="0" selected>Tanpa batas</option><option value="8">8 ronde</option><option value="12">12 ronde</option><option value="20">20 ronde</option></select></div>
+        <div><label>Waktu per ronde</label>
+          <select id="sTime"><option value="0" selected>Tanpa batas</option><option value="30">30 detik</option><option value="60">60 detik</option><option value="90">90 detik</option></select></div>
+      </div>
+      <div class="sp"></div>
+      <button class="btn" id="btnStart" disabled>Menunggu teman…</button>
+    </div>
+
+    <div id="guestView" style="display:none">
+      <label>Pengaturan dari host</label>
+      <div class="sumbox" id="sum"></div>
+      <p class="note" style="text-align:center;margin-top:14px">Menunggu host memulai permainan…</p>
+    </div>
+    <div class="sp"></div>
+    <button class="btn ghost" id="btnLeave">Keluar</button>
+  </div>
+</section>
+
+<!-- GAME -->
+<section class="screen" id="game">
+  <div class="scorebar">
+    <div class="sc" id="scMe"><div class="n" id="nMe">—</div><div class="a" id="aMe"></div></div>
+    <div class="vs">VS</div>
+    <div class="sc r" id="scOp"><div class="n" id="nOp">—</div><div class="a" id="aOp"></div></div>
+  </div>
+  <div class="bar"><i id="barI"></i></div>
+  <div class="card">
+    <div class="meta"><span id="qNo">Ronde 1</span><span id="qBest"></span><span id="qTime">—</span></div>
+
+    <div id="play">
+      <div id="prompt"></div>
+      <div id="entry">
+        <input id="word" maxlength="24" placeholder="Ketik satu kata" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <div class="sp-s"></div>
+        <button class="btn" id="btnLock">Kunci Kata</button>
+      </div>
+      <div class="waitb" id="wait" style="display:none"></div>
+    </div>
+
+    <div id="result" style="display:none"></div>
+    <div id="nextRow" style="display:none"><div class="sp"></div><button class="btn" id="btnNext">Ronde Berikutnya</button><div class="note" id="nextNote" style="text-align:center"></div></div>
+
+    <div class="hist" id="histBox" style="display:none"><div class="ht">Riwayat</div><div id="hist"></div></div>
+  </div>
+</section>
+
+<!-- END -->
+<section class="screen" id="end">
+  <div class="tag" id="endTag">Permainan selesai</div>
+  <div class="sp-s"></div>
+  <div class="card">
+    <div class="big" id="endTitle">Telepati!</div>
+    <div class="pct" id="endNum">0</div>
+    <div class="tag" id="endSub">ronde</div>
+    <div class="sp"></div>
+    <div class="hist" style="margin-top:0"><div class="ht">Perjalanan kata</div><div id="endHist"></div></div>
+    <div class="sp"></div>
+    <button class="btn" id="btnAgain">Main Lagi</button>
+    <div class="sp-s"></div>
+    <button class="btn ghost" id="btnHome">Keluar ke Beranda</button>
+  </div>
+</section>
+
+</main>
+
+<div id="ov"><div class="spin"></div><div id="ovt">Memuat…</div></div>
+<div id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/mqtt@5/dist/mqtt.min.js"></script>
+<script>window.mqtt||document.write('<script src="https://unpkg.com/mqtt@5/dist/mqtt.min.js"><\/script>')</script>
+<script>
+(()=>{
+/* =====================================================================
+   KONEKSI: pesan antar pemain dikirim lewat server MQTT publik gratis
+   (WebSocket aman). Tidak ada koneksi langsung antar perangkat, jadi
+   berfungsi di jaringan mana pun yang bisa membuka website biasa.
+   ===================================================================== */
+const BROKERS=[
+  'wss://mqtt.eclipseprojects.io:443/mqtt',
+  'wss://broker.emqx.io:8084/mqtt',
+  'wss://broker.hivemq.com:8884/mqtt'
+];
+const TOPIC_ROOT='pikiransama/v1/';
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const G={role:null,name:'',oppName:'',code:'',S:{start:'acak',max:0,time:0},
+  cur:null,ticker:null,inGame:false,hb:null,lastSeen:0,token:0,
+  net:null,link:false,cid:null,guestCid:null,hs:null,used:[]};
+let H=null;
+let wl=null;
+
+/* ---------- util ---------- */
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id))}
+function toast(t,ms){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),ms||3600)}
+function overlay(on,t){$('#ov').classList.toggle('on',on);if(t)$('#ovt').textContent=t}
+function me(){return G.role}
+function op(){return G.role==='host'?'guest':'host'}
+function names(){return{host:G.role==='host'?G.name:G.oppName,guest:G.role==='guest'?G.name:G.oppName}}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function genCode(){const c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';return Array.from({length:5},()=>c[Math.floor(Math.random()*c.length)]).join('')}
+function rid(){return Math.random().toString(36).slice(2,10)}
+function getName(){const n=$('#name').value.trim();if(!n){toast('Isi nama dulu ya');$('#name').focus();return null}try{localStorage.setItem('kd_name',n)}catch(e){}return n}
+
+async function keepAwake(){try{if('wakeLock' in navigator&&!wl){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&G.net)keepAwake()});
+
+function getBest(){try{return +localStorage.getItem('ps_best')||0}catch(e){return 0}}
+function setBest(n){try{const b=getBest();if(!b||n<b)localStorage.setItem('ps_best',String(n))}catch(e){}}
+
+/* ---------- lapisan jaringan (MQTT) ---------- */
+function connectBroker(url){
+  return new Promise((res,rej)=>{
+    let done=false,c=null;
+    const fail=()=>{if(done)return;done=true;clearTimeout(to);try{c&&c.end(true)}catch(e){}rej(new Error('gagal'))};
+    const to=setTimeout(fail,7000);
+    if(typeof mqtt==='undefined'){fail();return}
+    try{
+      c=mqtt.connect(url,{clientId:'ps_'+rid()+Date.now().toString(36),clean:true,connectTimeout:6000,reconnectPeriod:0,keepalive:30,protocolVersion:4});
+    }catch(e){fail();return}
+    c.on('error',()=>{});
+    c.once('connect',()=>{
+      if(done){try{c.end(true)}catch(e){}return}
+      done=true;clearTimeout(to);c.options.reconnectPeriod=2000;res(c);
+    });
+    c.once('close',()=>{if(!done)fail()});
+  });
+}
+
+function setupNet(client,url,role,code){
+  const base=TOPIC_ROOT+code;
+  const N={client,url,out:base+(role==='host'?'/g':'/h'),inn:base+(role==='host'?'/h':'/g'),seq:0,seen:new Set(),sid:rid(),lost:false};
+  G.net=N;
+  client.on('message',(topic,payload)=>{
+    if(G.net!==N||topic!==N.inn)return;
+    let m;try{m=JSON.parse(payload.toString())}catch(e){return}
+    if(!m||!m.t)return;
+    if(m.id){
+      if(N.seen.has(m.id))return;
+      N.seen.add(m.id);
+      if(N.seen.size>600)N.seen=new Set([...N.seen].slice(-200));
+    }
+    if(role==='guest'&&m.to&&m.to!==G.cid)return;
+    if(role==='host')hostIn(m);else guestIn(m);
+  });
+  client.on('close',()=>{if(G.net===N&&G.link&&!N.lost){N.lost=true;toast('Koneksi terputus, menyambung ulang…',2500)}});
+  client.on('connect',()=>{if(G.net===N&&N.lost){N.lost=false;toast('Tersambung kembali',2000)}});
+  client.subscribe(N.inn,{qos:1});
+  return N;
+}
+
+function send(m,to){
+  const N=G.net;if(!N||!N.client||!N.client.connected)return;
+  m.id=N.sid+'-'+(N.seq++);
+  if(G.role==='host')m.to=to||G.guestCid;else m.cid=G.cid;
+  try{N.client.publish(N.out,JSON.stringify(m),{qos:1})}catch(e){}
+}
+
+function startHB(){
+  stopHB();G.lastSeen=Date.now();
+  G.hb=setInterval(()=>{
+    send({t:'ping'});
+    if(Date.now()-G.lastSeen>30000){
+      if(G.role==='host')guestLeft('Koneksi teman terputus');
+      else goHome('Koneksi ke host terputus');
+    }
+  },5000);
+}
+function stopHB(){clearInterval(G.hb);G.hb=null}
+
+function resetNet(){
+  G.token++;stopHB();
+  clearInterval(G.ticker);
+  if(H){clearTimeout(H.timer)}
+  H=null;
+  if(G.net){
+    if(G.link)send({t:'bye'});
+    const c=G.net.client;G.net=null;
+    try{c.end(false)}catch(e){}
+  }
+  try{wl&&wl.release()}catch(e){}wl=null;
+  G.link=false;G.role=null;G.oppName='';G.cur=null;G.inGame=false;G.guestCid=null;G.hs=null;G.used=[];
+  overlay(false);
+}
+function goHome(msg){resetNet();show('home');if(msg)toast(msg,5200)}
+window.addEventListener('pagehide',()=>{if(G.net&&G.link)send({t:'bye'})});
+
+/* ---------- init ---------- */
+try{$('#name').value=localStorage.getItem('kd_name')||''}catch(e){}
+if(location.hash.length>1){$('#joinCode').value=location.hash.slice(1,6).toUpperCase().replace(/[^A-Z0-9]/g,'')}
+$('#joinCode').addEventListener('input',e=>e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,''));
+
+/* ---------- HOST ---------- */
+$('#btnHost').onclick=async()=>{
+  const n=getName();if(!n)return;
+  resetNet();G.name=n;G.role='host';
+  const tk=++G.token;
+  let client=null,url=null;
+  for(let i=0;i<BROKERS.length;i++){
+    if(tk!==G.token)return;
+    overlay(true,i?'Mencoba server lain…':'Menghubungkan ke server…');
+    try{client=await connectBroker(BROKERS[i]);url=BROKERS[i];break}catch(e){}
+  }
+  if(tk!==G.token){if(client)try{client.end(true)}catch(e){}return}
+  if(!client){goHome('Tidak bisa terhubung ke server. Periksa internet kamu lalu coba lagi.');return}
+  G.code=genCode();
+  setupNet(client,url,'host',G.code);
+  H={idx:-1,locks:{host:null,guest:null},revealed:true,hist:[],used:[],finished:false,matched:false,timer:null};
+  keepAwake();overlay(false);
+  renderLobby();show('lobby');
+};
+
+function guestLeft(msg){
+  if(G.role!=='host')return;
+  stopHB();
+  G.link=false;G.guestCid=null;G.oppName='';G.inGame=false;
+  if(H){clearTimeout(H.timer);H.revealed=true}
+  clearInterval(G.ticker);
+  overlay(false);
+  toast(msg||'Teman terputus');
+  renderLobby();show('lobby');
+}
+
+function hostIn(m){
+  if(!H)return;
+  if(m.t==='join'){
+    if(G.link&&m.cid!==G.guestCid&&G.inGame){
+      send({t:'full',msg:'Permainan sedang berlangsung'},m.cid);return;
+    }
+    const fresh=!G.link||m.cid!==G.guestCid;
+    G.guestCid=m.cid;G.link=true;
+    G.oppName=String(m.name||'Pemain').slice(0,16);
+    if(fresh){startHB();toast(G.oppName+' bergabung')}
+    G.lastSeen=Date.now();
+    renderLobby();sendLobby();
+    if(!$('#lobby').classList.contains('on')&&!G.inGame)show('lobby');
+    return;
+  }
+  if(m.cid!==G.guestCid)return;
+  G.lastSeen=Date.now();
+  if(m.t==='lock'){
+    if(m.i===H.idx)lockIn('guest',m.w);
+  }else if(m.t==='bye'){
+    guestLeft('Teman keluar dari sesi');
+  }
+}
+
+function readSettings(){
+  G.S={start:$('#sStart').value,max:+$('#sMax').value,time:+$('#sTime').value};
+}
+['sStart','sMax','sTime'].forEach(id=>$('#'+id).addEventListener('input',()=>{readSettings();sendLobby()}));
+function sendLobby(){if(G.role==='host'&&G.link)send({t:'lobby',hostName:G.name,S:G.S})}
+
+function renderLobby(){
+  const host=G.role==='host';
+  $('#lobCode').textContent=G.code||'-----';
+  $('#lobTag').textContent=host?'Lobi · kamu host':'Lobi · kamu tamu';
+  $('#shareRow').style.display=host?'grid':'none';
+  $('#hostForm').style.display=host?'block':'none';
+  $('#guestView').style.display=host?'none':'block';
+  const hostName=host?G.name:G.oppName, guestName=host?G.oppName:G.name;
+  $('#players').innerHTML=
+    `<div class="pl"><b><span class="dot"></span>${esc(hostName||'—')}</b><span class="st">Host</span></div>`+
+    `<div class="pl"><b><span class="dot ${guestName?'':'off'}"></span>${guestName?esc(guestName):'Menunggu pemain…'}</b><span class="st">${guestName?'Siap':'Kosong'}</span></div>`;
+  if(host){
+    const ok=G.link&&G.oppName;
+    const b=$('#btnStart');b.disabled=!ok;b.textContent=ok?'Mulai Permainan':'Menunggu teman…';
+    readSettings();
+  }else{
+    const s=G.S;
+    $('#sum').innerHTML=`<i>Awal</i> ${s.start==='bebas'?'Bebas':'Dua kata acak'}<br><i>Batas ronde</i> ${s.max?s.max+' ronde':'tanpa batas'}<br><i>Waktu</i> ${s.time?s.time+' detik':'tanpa batas'}`;
+  }
+}
+
+$('#cpCode').onclick=()=>navigator.clipboard.writeText(G.code).then(()=>toast('Kode disalin'),()=>toast('Gagal menyalin'));
+$('#cpLink').onclick=()=>{
+  const link=location.href.split('#')[0]+'#'+G.code;
+  navigator.clipboard.writeText(link).then(()=>toast('Tautan disalin'),()=>toast('Gagal menyalin'));
+};
+$('#btnLeave').onclick=()=>goHome();
+$('#btnHome').onclick=()=>goHome();
+
+/* ---------- KATA PEMBUKA ---------- */
+const WORDS=['kucing','pesawat','laut','gunung','roti','sepeda','hujan','bulan','pensil','kopi','dokter','sekolah','gitar','api','es','hutan','kereta','jam','kunci','payung',
+ 'bola','cermin','jembatan','pasar','bunga','sepatu','bintang','rumah','mobil','buku','ikan','burung','nasi','sapi','kapal','lampu','topi','tas','meja','kursi',
+ 'pisau','sendok','telepon','kamera','film','lagu','kebun','pantai','pulau','gurun','salju','awan','petir','pelangi','matahari','planet','robot','roket','kastil','naga',
+ 'hantu','raja','petani','guru','koki','pilot','nelayan','polisi','pemadam','penyanyi','harimau','gajah','semut','lebah','kupu-kupu','ular','kelinci','kuda','monyet','paus',
+ 'durian','pisang','pizza','cokelat','teh','susu','madu','garam','cabai','es krim','kasur','pintu','jendela','tangga','lift','kulkas','televisi','komputer','jam tangan','kacamata',
+ 'sungai','danau','air terjun','pasir','batu','tanah','angin','kabut','malam','pagi','musim hujan','festival','pesta','hadiah','balon','lilin','kembang api','sirkus','museum','perpustakaan'];
+function pickPair(){
+  const a=shuffle(WORDS.slice());
+  return[a[0],a[1]];
+}
+
+/* ---------- PENCOCOKAN ---------- */
+function norm(s){return String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'')}
+function lev(a,b){
+  const m=a.length,n=b.length;if(!m)return n;if(!n)return m;
+  let p=Array.from({length:n+1},(_,j)=>j);
+  for(let i=1;i<=m;i++){
+    const c=[i];
+    for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));
+    p=c;
+  }
+  return p[n];
+}
+function sameWord(a,b){
+  const x=norm(a),y=norm(b);
+  if(!x||!y)return false;
+  if(x===y)return true;
+  return Math.min(x.length,y.length)>=5&&lev(x,y)<=1;
+}
+
+/* ---------- ALUR GAME (host) ---------- */
+$('#btnStart').onclick=()=>{
+  if(!G.link||!H)return;
+  readSettings();
+  H.idx=-1;H.hist=[];H.used=[];H.finished=false;H.matched=false;H.pair=null;
+  if(G.S.start==='acak'){
+    H.pair=pickPair();
+    H.used=H.pair.map(norm);
+  }
+  G.inGame=true;
+  nextRound();
+};
+
+function nextRound(){
+  if(!H)return;
+  clearTimeout(H.timer);
+  H.idx++;
+  H.locks={host:null,guest:null};H.revealed=false;
+  let a=null,b=null;
+  if(H.idx===0){if(H.pair){a=H.pair[0];b=H.pair[1]}}
+  else{const l=H.hist[H.hist.length-1];a=l.h;b=l.g}
+  const m={t:'rd',i:H.idx,max:G.S.max,a,b,dur:G.S.time,used:H.used.slice(),hist:H.hist.slice(),names:names()};
+  send(Object.assign({},m));renderRound(m);
+  if(G.S.time>0)H.timer=setTimeout(()=>{if(H&&!H.revealed)doReveal()},G.S.time*1000+8000);
+}
+
+function cleanWord(w){return String(w==null?'':w).trim().slice(0,24)}
+
+function lockIn(who,w){
+  if(!H||H.revealed||H.locks[who]!==null)return;
+  H.locks[who]=cleanWord(w);
+  send({t:'status',who});
+  markLocked(who);
+  if(H.locks.host!==null&&H.locks.guest!==null)doReveal();
+}
+
+function doReveal(){
+  if(!H||H.revealed)return;
+  H.revealed=true;clearTimeout(H.timer);
+  const h=H.locks.host||'',g=H.locks.guest||'';
+  const match=sameWord(h,g);
+  H.hist.push({h,g});
+  if(norm(h))H.used.push(norm(h));
+  if(norm(g))H.used.push(norm(g));
+  H.matched=match;
+  H.finished=match||(G.S.max>0&&H.idx+1>=G.S.max);
+  const m={t:'rv',i:H.idx,h,g,match,over:H.finished&&!match,finished:H.finished,hist:H.hist.slice()};
+  send(Object.assign({},m));renderReveal(m);
+}
+
+function endGame(){
+  G.inGame=false;
+  const m={t:'end',match:H.matched,rounds:H.hist.length,hist:H.hist.slice(),names:names()};
+  send(Object.assign({},m));renderEnd(m);
+}
+
+$('#btnNext').onclick=()=>{
+  if(G.role!=='host'||!H)return;
+  if(H.finished)endGame();else nextRound();
+};
+$('#btnAgain').onclick=()=>{
+  if(G.role!=='host')return;
+  G.inGame=false;
+  send({t:'toLobby'});renderLobby();show('lobby');
+};
+
+/* ---------- GUEST ---------- */
+$('#btnJoin').onclick=async()=>{
+  const n=getName();if(!n)return;
+  const code=$('#joinCode').value.trim().toUpperCase();
+  if(code.length<5){toast('Masukkan kode 5 karakter');return}
+  resetNet();G.name=n;G.role='guest';G.code=code;G.cid=rid();
+  const tk=++G.token;
+
+  let joined=false,anyServer=false;
+  for(let i=0;i<BROKERS.length&&!joined;i++){
+    if(tk!==G.token)return;
+    overlay(true,i?'Mencari sesi '+code+' di server lain…':'Mencari sesi '+code+'…');
+    let client;
+    try{client=await connectBroker(BROKERS[i])}catch(e){continue}
+    anyServer=true;
+    if(tk!==G.token){try{client.end(true)}catch(e){}return}
+    const N=setupNet(client,BROKERS[i],'guest',code);
+    joined=await handshake(tk,N);
+    if(tk!==G.token)return;
+    if(!joined){G.net=null;try{client.end(true)}catch(e){}}
+  }
+  if(tk!==G.token)return;
+  if(!joined){
+    goHome(anyServer
+      ?'Sesi "'+code+'" tidak ditemukan. Pastikan kode benar dan host masih berada di lobi.'
+      :'Tidak bisa terhubung ke server. Periksa internet kamu lalu coba lagi.');
+    return;
+  }
+  overlay(false);
+  startHB();keepAwake();
+};
+
+function handshake(tk,N){
+  return new Promise(res=>{
+    let n=0,iv=null;
+    G.hs=()=>{clearInterval(iv);res(true)};
+    const tick=()=>{
+      if(tk!==G.token||G.net!==N){clearInterval(iv);G.hs=null;res(false);return}
+      if(n>=3){clearInterval(iv);G.hs=null;res(false);return}
+      n++;send({t:'join',name:G.name});
+    };
+    tick();iv=setInterval(tick,2200);
+  });
+}
+
+function guestIn(m){
+  if(!m)return;
+  G.lastSeen=Date.now();
+  switch(m.t){
+    case 'ping':break;
+    case 'bye':goHome('Host menutup sesi');break;
+    case 'lobby':{
+      G.link=true;G.oppName=m.hostName;G.S=m.S;
+      if(G.hs){const f=G.hs;G.hs=null;f()}
+      renderLobby();
+      if(!$('#game').classList.contains('on')&&!$('#end').classList.contains('on'))show('lobby');
+      break;}
+    case 'full':goHome(m.msg||'Sesi sudah penuh');break;
+    case 'rd':overlay(false);renderRound(m);break;
+    case 'status':markLocked(m.who);break;
+    case 'rv':if(G.cur&&G.cur.i===m.i)renderReveal(m);break;
+    case 'end':renderEnd(m);break;
+    case 'toLobby':renderLobby();show('lobby');break;
+  }
+}
+
+/* ---------- RENDER GAME ---------- */
+function markLocked(who){
+  const mine=who===me();
+  const box=mine?$('#scMe'):$('#scOp'),a=mine?$('#aMe'):$('#aOp');
+  box.classList.add('done');a.textContent='Sudah menulis ✓';
+}
+
+function histHTML(hist){
+  const mine=me()==='host'?'h':'g',their=me()==='host'?'g':'h';
+  return hist.map((e,k)=>{
+    const hit=sameWord(e.h,e.g);
+    return`<div class="hr${hit?' hit':''}"><span class="rk">${k+1}</span><span class="l">${esc(e[mine]||'—')}</span><span class="m">${hit?'=':'↔'}</span><span>${esc(e[their]||'—')}</span></div>`;
+  }).join('');
+}
+function renderHist(hist){
+  $('#histBox').style.display=hist&&hist.length?'block':'none';
+  $('#hist').innerHTML=hist&&hist.length?histHTML(hist):'';
+}
+
+function renderRound(m){
+  clearInterval(G.ticker);
+  show('game');
+  const nm=m.names;G.oppName=nm[op()];
+  G.used=m.used||[];
+  $('#nMe').textContent=nm[me()]+' (kamu)';$('#nOp').textContent=nm[op()];
+  ['scMe','scOp'].forEach(i=>$('#'+i).classList.remove('done'));
+  $('#aMe').textContent='Sedang menulis…';$('#aOp').textContent='Sedang menulis…';
+  $('#qNo').textContent=`Ronde ${m.i+1}`+(m.max?`/${m.max}`:'');
+  const best=getBest();
+  $('#qBest').textContent=best?`Rekor: ${best} ronde`:'';
+  if(m.a&&m.b){
+    $('#prompt').innerHTML=`<div class="ptitle">Cari titik tengahnya</div>`+
+      `<div class="pair"><div class="w">${esc(m.a)}</div><div class="x">+</div><div class="w">${esc(m.b)}</div></div>`+
+      `<div class="hint">Tulis satu kata yang ada di tengah-tengah kedua kata di atas. Jangan kasih tahu lawanmu.</div>`;
+    $('#word').placeholder='Kata di tengah-tengahnya';
+  }else{
+    $('#prompt').innerHTML=`<div class="ptitle">Ketik satu kata apa saja</div>`+
+      `<div class="hint">Apa pun yang pertama terlintas di pikiranmu. Jangan kasih tahu lawanmu.</div>`;
+    $('#word').placeholder='Satu kata';
+  }
+  $('#play').style.display='block';
+  $('#entry').style.display='block';
+  $('#wait').style.display='none';
+  $('#result').style.display='none';$('#result').innerHTML='';
+  $('#nextRow').style.display='none';
+  const inp=$('#word');inp.value='';inp.disabled=false;$('#btnLock').disabled=false;
+  renderHist(m.hist);
+  G.cur={i:m.i,dur:m.dur,start:performance.now(),locked:false,revealed:false};
+  setTimeout(()=>{try{inp.focus()}catch(e){}},80);
+  const tick=()=>{
+    const c=G.cur;if(!c||c.revealed)return;
+    if(c.dur>0){
+      const left=Math.max(0,c.dur-(performance.now()-c.start)/1000);
+      $('#barI').style.width=(left/c.dur*100)+'%';
+      $('#qTime').textContent=Math.ceil(left)+'s';
+      if(left<=0&&!c.locked)lockMine(true);
+    }
+  };
+  if(m.dur>0){tick();G.ticker=setInterval(tick,200)}
+  else{$('#qTime').textContent='tanpa batas';$('#barI').style.width='100%'}
+}
+
+function lockMine(auto){
+  const c=G.cur;if(!c||c.locked||c.revealed)return;
+  const inp=$('#word');
+  const w=inp.value.trim();
+  if(!auto){
+    if(!w){toast('Tulis satu kata dulu ya');inp.focus();return}
+    if(G.used.includes(norm(w))){toast('Kata ini sudah pernah dipakai, cari yang lain');inp.focus();return}
+    if(!norm(w)){toast('Pakai huruf atau angka ya');return}
+  }
+  c.locked=true;
+  inp.disabled=true;
+  $('#entry').style.display='none';
+  $('#wait').style.display='block';
+  $('#wait').textContent=`Katamu terkunci. Menunggu ${G.oppName||'teman'} selesai…`;
+  if(G.role==='host')lockIn('host',w);
+  else{send({t:'lock',i:c.i,w});markLocked('guest')}
+}
+$('#btnLock').onclick=()=>lockMine(false);
+$('#word').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();lockMine(false)}});
+
+function renderReveal(m){
+  clearInterval(G.ticker);
+  if(G.cur){G.cur.revealed=true;G.cur.locked=true}
+  const mine=me()==='host'?m.h:m.g,their=me()==='host'?m.g:m.h;
+  $('#qTime').textContent='—';$('#barI').style.width='0%';
+  $('#entry').style.display='none';$('#wait').style.display='none';
+  $('#prompt').innerHTML='';
+  ['scMe','scOp'].forEach(i=>$('#'+i).classList.add('done'));
+  $('#aMe').textContent='Terbuka';$('#aOp').textContent='Terbuka';
+  const nm=names();
+  const cls=m.match?' hit pop':'';
+  const cell=(w,who)=>`<div class="w${cls}${w?'':' e'}"><small>${esc(who)}</small>${w?esc(w):'—'}</div>`;
+  const rounds=m.i+1;
+  let msg;
+  if(m.match){
+    msg=`<b>Pikiran sama!</b> Kalian butuh <b>${rounds} ronde</b>.`;
+  }else if(m.over){
+    msg=`Belum sama sampai batas ronde. <b>${esc(mine||'—')}</b> dan <b>${esc(their||'—')}</b> terlalu berbeda kali ini.`;
+  }else{
+    msg=`Beda. Ronde berikutnya cari kata di tengah-tengah <b>${esc(mine||'—')}</b> dan <b>${esc(their||'—')}</b>.`;
+  }
+  $('#result').innerHTML=
+    `<div class="pair">${cell(mine,nm[me()]+' (kamu)')}<div class="x">${m.match?'=':'≠'}</div>${cell(their,nm[op()])}</div>`+
+    `<div class="verdict">${msg}</div>`;
+  $('#result').style.display='block';
+  renderHist(m.hist);
+  $('#nextRow').style.display='block';
+  const isHost=G.role==='host';
+  $('#btnNext').style.display=isHost?'block':'none';
+  $('#btnNext').textContent=m.finished?'Lihat Hasil Akhir':'Ronde Berikutnya';
+  $('#nextNote').textContent=isHost?'':'Menunggu host melanjutkan…';
+}
+
+function renderEnd(m){
+  clearInterval(G.ticker);
+  const r=m.rounds;
+  if(m.match){
+    setBest(r);
+    $('#endTag').textContent='Pikiran sama!';
+    $('#endTitle').textContent=r===1?'Telepati sempurna!':r<=3?'Telepati!':r<=5?'Kompak banget':r<=8?'Lumayan nyambung':'Akhirnya sama juga';
+    $('#endNum').textContent=r;
+    const best=getBest();
+    $('#endSub').textContent=`ronde untuk ${m.names.host} & ${m.names.guest}`+(best?` · rekor terbaikmu ${best}`:'');
+  }else{
+    $('#endTag').textContent='Permainan selesai';
+    $('#endTitle').textContent='Belum sinkron kali ini';
+    $('#endNum').textContent=r;
+    $('#endSub').textContent=`ronde tanpa kata yang sama · ${m.names.host} & ${m.names.guest}`;
+  }
+  $('#endHist').innerHTML=histHTML(m.hist||[]);
+  $('#btnAgain').style.display=G.role==='host'?'block':'none';
+  show('end');
+}
+
+/* Enter untuk submit di beranda */
+$('#name').addEventListener('keydown',e=>{if(e.key==='Enter'){$('#joinCode').value?$('#btnJoin').click():$('#btnHost').click()}});
+$('#joinCode').addEventListener('keydown',e=>{if(e.key==='Enter')$('#btnJoin').click()});
+})();
+</script>
+</body>
+</html>
